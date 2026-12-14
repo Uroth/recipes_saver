@@ -219,6 +219,33 @@ document.getElementById('ingTags').addEventListener('click', async () => {
   }
 });
 
+// ----- Saving: make the ingredient tags automatically when the tag box is empty, or when the ingredient list
+// changed and you didn't touch the tags. Tags are only added; if Gemini can't answer, the recipe is saved anyway.
+{
+  const form = document.getElementById('save').form;
+  const startIngredients = field('ingredients').value.trim(), startTags = field('ingredient_tags').value;
+  let tagsDone = false;
+  form.addEventListener('submit', async e => {
+    if (tagsDone) return;  // second round: save for real
+    const ings = field('ingredients').value.trim(), tags = field('ingredient_tags').value;
+    const needed = ings && (!tags.trim() || (ings !== startIngredients && tags === startTags));
+    if (!needed) return;
+    e.preventDefault();
+    const btn = document.getElementById('save'), status = document.getElementById('ingStatus');
+    btn.disabled = true;
+    status.textContent = 'Making ingredient tags before saving…';
+    try {
+      const data = await post('/ingredient-tags', {ingredients: ings});
+      mergeTags('ingredient_tags', data.ingredient_tags);
+    } catch (err) {
+      status.textContent = '';  // no key or Gemini busy: save without new tags
+    }
+    tagsDone = true;
+    btn.disabled = false;
+    form.requestSubmit(btn);
+  });
+}
+
 // ----- Picture: preview a chosen file; fetch a website's cover photo -----
 const picFile = document.getElementById('picFile'), picPreview = document.getElementById('picPreview');
 const downloadedPic = document.getElementById('downloadedPic'), picStatus = document.getElementById('picStatus');
