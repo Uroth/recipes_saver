@@ -61,6 +61,21 @@ Open <http://localhost:8000> and add your Gemini key under **Settings**. Everyth
 - By default the app is reachable from other devices on your network at port 8000; change the port line to
   `"127.0.0.1:8000:8000"` to allow only this computer. It has no login, so don't expose it to the internet.
 
+## Run it on Unraid
+
+GitHub builds the image automatically (`.github/workflows/docker.yml`) and publishes it as
+`ghcr.io/uroth/recipes_saver:latest`, on every push to `main` and once a week for the newest yt-dlp.
+
+1. Copy `unraid/recipes-saver.xml` to the Unraid flash drive as
+   `/boot/config/plugins/dockerMan/templates-user/my-recipes-saver.xml`
+   (over the network: `\\<unraid>\flash\config\plugins\dockerMan\templates-user`).
+2. In Unraid: **Docker → Add Container → Template:** choose **recipes-saver**, check the port and the appdata
+   path (`/mnt/user/appdata/recipes-saver`), and press **Apply**.
+3. Open the WebUI and add your API keys under **Settings**.
+
+The container runs as Unraid's `nobody:users` (99:100). To bring existing recipes, copy your `data` folder's
+contents to the appdata folder before the first start. Updates appear in the Docker tab like for other containers.
+
 ## Settings
 
 Copy `settings.example.txt` to `settings.txt` to change the AI model, tag language, data folder, host/port or
@@ -100,6 +115,8 @@ The database upgrades itself when a newer version of the app starts.
 ```
 app.py                  starts the app
 Dockerfile, docker-compose.yml   the container setup
+unraid/recipes-saver.xml         Unraid template
+.github/workflows/docker.yml     builds and publishes the image to ghcr.io
 recipes_saver/
   main.py               creates the web app, startup tasks
   config.py             paths and options (settings.txt / environment)

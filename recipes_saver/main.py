@@ -3,6 +3,7 @@
 import logging
 import threading
 import webbrowser
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import uvicorn
@@ -10,14 +11,14 @@ from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from .config import FOOD_DBS, HOST, OPEN_BROWSER, PICTURES, PORT, VIDEOS
+from .config import COOKIES_FOLDER, FOOD_DBS, HOST, OPEN_BROWSER, PICTURES, PORT, VIDEOS
 from .db import init_db
 from .fooddb import import_missing_food_dbs
 from .media import clean_pending
 from .routes import categories, detect, home, ingredients, macros, recipes, settings
 from .ui import STATIC_DIR
 
-for folder in (VIDEOS, PICTURES, FOOD_DBS):
+for folder in (VIDEOS, PICTURES, FOOD_DBS, *([Path(COOKIES_FOLDER)] if COOKIES_FOLDER else [])):
     folder.mkdir(parents=True, exist_ok=True)
 init_db()
 clean_pending()  # at start-up no form can still be using a downloaded file

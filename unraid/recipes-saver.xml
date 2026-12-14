@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>recipes-saver</Name>
+  <Repository>ghcr.io/uroth/recipes_saver:latest</Repository>
+  <Registry>https://github.com/Uroth/recipes_saver/pkgs/container/recipes_saver</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/Uroth/recipes_saver</Support>
+  <Project>https://github.com/Uroth/recipes_saver</Project>
+  <Overview>Save recipes from YouTube, Facebook and recipe sites, with the video, ingredients, instructions, meal categories, ingredient filters and macros. Add your Gemini API key (and optionally a Groq key as backup) under Settings in the web UI. The app has no login: keep it on your local network.</Overview>
+  <Category>Productivity: MediaApp:Other</Category>
+  <WebUI>http://[IP]:[PORT:8000]/</WebUI>
+  <TemplateURL/>
+  <Icon/>
+  <ExtraParams>--user 99:100</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="Web UI port" Target="8000" Default="8000" Mode="tcp" Description="Port of the web page" Type="Port" Display="always" Required="true" Mask="false">8000</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/recipes-saver" Mode="rw" Description="Database, videos, pictures, food databases, backups, cookies (put cookies.txt in the cookies subfolder) and the key that encrypts your API keys" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/recipes-saver</Config>
+  <Config Name="Tag language" Target="TAG_LANGUAGE" Default="English" Mode="" Description="Language of ingredient tags and ingredient names" Type="Variable" Display="always" Required="false" Mask="false">English</Config>
+  <Config Name="Gemini model" Target="GEMINI_MODEL" Default="gemini-3.5-flash-lite" Mode="" Description="Gemini model used to read recipes and estimate nutrition" Type="Variable" Display="advanced" Required="false" Mask="false">gemini-3.5-flash-lite</Config>
+  <Config Name="Groq model" Target="GROQ_MODEL" Default="openai/gpt-oss-120b" Mode="" Description="Groq model used as backup when Gemini is busy (needs a Groq key in Settings)" Type="Variable" Display="advanced" Required="false" Mask="false">openai/gpt-oss-120b</Config>
+  <Config Name="YouTube API key" Target="YOUTUBE_API_KEY" Default="" Mode="" Description="Optional: YouTube Data API key, used to read the uploader's pinned comment when yt-dlp can't" Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+</Container>

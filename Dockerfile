@@ -1,6 +1,9 @@
 # Recipes Saver in a container.
 # Build and start:  docker compose up -d --build      then open http://localhost:8000
 FROM python:3.12-slim
+LABEL org.opencontainers.image.source="https://github.com/Uroth/recipes_saver" \
+      org.opencontainers.image.description="Save recipes from YouTube, Facebook and recipe sites, with videos, tags and macros" \
+      org.opencontainers.image.licenses="MIT"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -12,7 +15,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     OPEN_BROWSER=no \
     DATA_DIR=/data \
     # drop cookies.txt files from the "Get cookies.txt LOCALLY" extension here when YouTube asks for them
-    COOKIES_FOLDER=/data/cookies
+    COOKIES_FOLDER=/data/cookies \
+    # caches (yt-dlp, Deno) also go to /data, so the container works with any user (e.g. Unraid's 99:100)
+    XDG_CACHE_HOME=/data/.cache \
+    DENO_DIR=/data/.cache/deno
 
 WORKDIR /app
 COPY requirements.txt .

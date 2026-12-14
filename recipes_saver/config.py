@@ -32,6 +32,8 @@ DATA = Path(option("DATA_DIR", str(ROOT / "data"))).expanduser().resolve()
 VIDEOS = DATA / "videos"
 PICTURES = DATA / "pictures"
 FOOD_DBS = DATA / "food_databases"
+# Where the app looks for cookies.txt files from the browser extension (default: your Downloads folder)
+COOKIES_FOLDER = option("COOKIES_FOLDER")
 
 # Web server. 127.0.0.1 = only this computer can open the app; use 0.0.0.0 in Docker.
 HOST = option("HOST", "127.0.0.1")
