@@ -1,6 +1,7 @@
 """The Macros panel on a recipe and Calculate macros."""
 
 import json
+import re
 from html import escape
 
 from fastapi import APIRouter, HTTPException
@@ -88,6 +89,18 @@ def macros_panel(con, r):
     )
 
 
+# Words that only make up basic seasonings (water, salt, pepper): such ingredients make no useful filters
+SEASONING_WORDS = {"water", "salt", "pepper", "black", "white", "ground", "sea", "flaky", "kosher", "and", "&", "or"}
+
+
+def one_food(name):
+    """A line with several seasonings counts as its first one: "Salt and pepper" -> "Salt"."""
+    parts = re.split(r"\s*(?:,|&|\band\b|\bor\b)\s*", name, flags=re.I)
+    if len(parts) > 1 and parts[0] and set(name.lower().replace(",", " ").split()) <= SEASONING_WORDS:
+        return nice_tag(parts[0])
+    return name
+
+
 @router.post("/recipe/{rid}/macros")
 def calculate_macros(rid: int):
     with db() as con:
@@ -96,7 +109,7 @@ def calculate_macros(rid: int):
     lines = [x.strip() for x in r["ingredients"].splitlines() if x.strip()]
     if not lines:
         raise HTTPException(400, "This recipe has no ingredients yet.")
-    known_list = ", ".join(sorted(known.values())) or "(none yet)"
+    known_list = ", ".join(sorted(n for n in known.values() if one_food(n) == n)) or "(none yet)"
     prompt = f"""For each line of this ingredient list, work out the weight in grams and which ingredient it is.
 Rules:
 - line: copy the ingredient line exactly.
@@ -123,7 +136,7 @@ INGREDIENT LIST:
     # New ingredients: match them in the food databases first (setting), Gemini's own estimate if nothing matches
     new = {}
     for it in items:
-        name = nice_tag(it.get("ingredient") or "")
+        name = one_food(nice_tag(it.get("ingredient") or ""))
         if name and tag_key(name) not in known:
             new.setdefault(tag_key(name), name)
     mode = lookup_source()
@@ -133,7 +146,7 @@ INGREDIENT LIST:
         known = {tag_key(n): n for n in (x["name"] for x in con.execute("SELECT name FROM ingredient_info"))}
         con.execute("DELETE FROM recipe_macro_line WHERE recipe_id=?", (rid,))
         for pos, it in enumerate(items):
-            name = nice_tag(it.get("ingredient") or "")
+            name = one_food(nice_tag(it.get("ingredient") or ""))
             grams = max(float(it.get("grams") or 0), 0)
             if name:
                 key = tag_key(name)
@@ -162,8 +175,7 @@ INGREDIENT LIST:
             )
         ]
         # water, salt and pepper are in almost every recipe, so they make no useful filters
-        basic = {"water", "salt", "pepper", "black", "white", "ground", "and", "&", "sea", "flaky"}
-        tags = get_recipe(con, rid)[2] + [n for n in used if not set(n.lower().replace(",", " ").split()) <= basic]
+        tags = get_recipe(con, rid)[2] + [n for n in used if not set(n.lower().split()) <= SEASONING_WORDS]
         set_tags(con, rid, ingredients=tags)
         missing = [
             x["ingredient"]
