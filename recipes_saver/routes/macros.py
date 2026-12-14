@@ -103,7 +103,9 @@ Rules:
 - grams: the weight of the amount on that line, as used (e.g. 1 cup oats = 80 g, 1 egg = 50 g, 1 tbsp oil = 14 g,
   a pinch of salt = 0.5 g, 1 scoop protein powder = 30 g). If the line itself gives grams, use them.
   Use 0 for lines that are not ingredients (headings, "to serve", optional garnish without amount).
-- ingredient: {NAMING_RULE}. Ingredients already known (reuse one of these exact names ONLY when it is
+- ingredient: {NAMING_RULE}. Always ONE food: when a line names several seasonings without separate amounts
+  (e.g. "salt and pepper to taste", "salt, pepper and paprika"), use only the first one ("Salt"), never a
+  combined name like "Salt and pepper". Ingredients already known (reuse one of these exact names ONLY when it is
   exactly the same food; a different kind gets its own new name, e.g. "Pepper jack cheese" is not
   "Cheddar cheese", "Chicken breast" is not "Chicken thighs"):
   {known_list}
@@ -159,8 +161,9 @@ INGREDIENT LIST:
                 (rid,),
             )
         ]
-        skip = {tag_key(n) for n in ("Water", "Salt", "Black pepper")}
-        tags = get_recipe(con, rid)[2] + [n for n in used if tag_key(n) not in skip]
+        # water, salt and pepper are in almost every recipe, so they make no useful filters
+        basic = {"water", "salt", "pepper", "black", "white", "ground", "and", "&", "sea", "flaky"}
+        tags = get_recipe(con, rid)[2] + [n for n in used if not set(n.lower().replace(",", " ").split()) <= basic]
         set_tags(con, rid, ingredients=tags)
         missing = [
             x["ingredient"]
