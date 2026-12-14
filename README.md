@@ -4,6 +4,11 @@ A small personal web app for saving recipes from YouTube, Facebook and recipe we
 ingredients, instructions, meal categories, ingredient filters and macros. It runs on your own computer
 and keeps everything in a local folder.
 
+> **100% vibe-coded with Claude.** Every line of code, the templates and this README were written by
+> [Claude](https://claude.ai) (Anthropic's AI) from my descriptions, feedback and screenshots. I described what I
+> wanted, tested it and reported what went wrong; I didn't write the code myself. Keep that in mind if you use it,
+> and feel free to open an issue if something breaks.
+
 ## Features
 
 - **Auto-detect from a link**: paste a YouTube, Facebook or recipe-site link and Gemini fills in the name,
