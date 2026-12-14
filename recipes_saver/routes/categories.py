@@ -49,9 +49,9 @@ def categories_page():
         f'<input type="text" name="name" value="{escape(c)}"></td>'
         f'<td><button type="button" class="up" title="Move up">↑</button> '
         f'<button type="button" class="down" title="Move down">↓</button></td>'
-        f'<td class="hint">{counts.get(c, 0)} recipes</td>'
-        f'<td><label style="margin:0"><input type="checkbox" name="delete" value="{escape(c)}" '
-        f'style="display:inline;width:auto"> Delete</label></td></tr>'
+        f'<td class="hint">{counts.get(c, 0)} recipe{"" if counts.get(c, 0) == 1 else "s"}</td>'
+        f'<td><button type="button" class="danger del" data-name="{escape(c)}" data-count="{counts.get(c, 0)}">'
+        "Delete</button></td></tr>"
         for c in cats
     )
     return page(
@@ -75,9 +75,17 @@ rows.addEventListener('click', e => {{
   if (e.target.classList.contains('up') && tr.previousElementSibling) rows.insertBefore(tr, tr.previousElementSibling);
   if (e.target.classList.contains('down') && tr.nextElementSibling) rows.insertBefore(tr.nextElementSibling, tr);
 }});
-document.querySelector('form').addEventListener('submit', e => {{
-  const del = [...document.querySelectorAll('input[name=delete]:checked')].map(b => b.value);
-  if (del.length && !confirm('Delete ' + del.join(', ') + '? They are removed from all recipes.')) e.preventDefault();
+// Delete one category right away (other unsaved changes in the list stay as they are)
+rows.addEventListener('click', async e => {{
+  const btn = e.target.closest('button.del');
+  if (!btn) return;
+  const name = btn.dataset.name, n = +btn.dataset.count;
+  if (!confirm(`Delete the category "${{name}}"?` + (n ? ` It is removed from ${{n}} recipe${{n === 1 ? '' : 's'}}.` : ''))) return;
+  btn.disabled = true;
+  const resp = await fetch('/categories/delete', {{method: 'POST', headers: {{'Content-Type': 'application/json'}},
+                                                  body: JSON.stringify({{name}})}});
+  if (resp.ok) btn.closest('tr').remove();
+  else {{ btn.disabled = false; alert('Could not delete it. Try again.'); }}
 }});
 const ids = {json.dumps(recipe_ids)};
 const esc = t => t.replace(/[&<>"]/g, c => ({{'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}})[c]);
@@ -122,11 +130,21 @@ function suggestion(name, id) {{
     )
 
 
+@router.post("/categories/delete")
+def delete_category(name: str = Body(..., embed=True)):
+    """Removes a meal category from the list and from every recipe."""
+    with db() as con:
+        if not con.execute("SELECT 1 FROM category WHERE name=?", (name,)).fetchone():
+            raise HTTPException(404, "That category doesn't exist (any more).")
+        con.execute("DELETE FROM category WHERE name=?", (name,))
+        con.execute("DELETE FROM tag WHERE kind='category' AND name=?", (name,))
+    return {"ok": True}
+
+
 @router.post("/categories")
 async def save_categories(request: Request):
     data = await request.form()
     old, names = data.getlist("old"), data.getlist("name")
-    delete = set(data.getlist("delete"))
     new = [" ".join(n.split())[:60] for n in str(data.get("new") or "").splitlines()]
     if len(old) != len(names) or not (old or any(new)):
         return RedirectResponse("/categories", status_code=303)  # empty or broken form: change nothing
@@ -134,7 +152,7 @@ async def save_categories(request: Request):
         final = []
         for o, n in zip(old, names):
             n = " ".join(str(n).split())[:60]
-            if o in delete or not n:
+            if not n:  # name emptied: remove the category
                 con.execute("DELETE FROM category WHERE name=?", (o,))
                 con.execute("DELETE FROM tag WHERE kind='category' AND name=?", (o,))
                 continue
