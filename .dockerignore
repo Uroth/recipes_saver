@@ -1,0 +1,18 @@
+# Only the code goes into the image; your data and settings stay outside it
+.git
+.gitignore
+.venv
+venv
+data
+docker-data
+settings.txt
+.env
+*cookies*.txt
+**/__pycache__
+**/*.py[cod]
+.ruff_cache
+.vscode
+.idea
+start.bat
+Dockerfile
+docker-compose.yml

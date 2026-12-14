@@ -1,0 +1,24 @@
+# Start:   docker compose up -d --build      Open: http://localhost:8000
+# Stop:    docker compose down
+# Update:  docker compose build --pull && docker compose up -d   (also gets the newest yt-dlp)
+services:
+  recipes-saver:
+    build: .
+    image: recipes-saver
+    container_name: recipes-saver
+    restart: unless-stopped
+    ports:
+      # Also reachable from other devices on your network (e.g. your phone) at http://<this computer>:8000.
+      # Use "127.0.0.1:8000:8000" instead to allow only this computer.
+      - "8000:8000"
+    volumes:
+      # Recipes, videos, pictures, food databases and the encryption key. To start with the recipes you
+      # already have, copy your existing "data" folder to "docker-data" before the first start
+      # (don't let the Windows app and the container use the same folder at the same time).
+      - ./docker-data:/data
+    environment:
+      # Same options as settings.example.txt. API keys are added in the app under Settings.
+      TAG_LANGUAGE: English
+      # GEMINI_MODEL: gemini-3.5-flash-lite
+      # GROQ_MODEL: openai/gpt-oss-120b
+      # YOUTUBE_API_KEY: ""

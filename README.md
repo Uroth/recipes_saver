@@ -40,6 +40,27 @@ python app.py                    # or: python -m recipes_saver
 
 The app opens at <http://127.0.0.1:8000>. Add your Gemini key under **Settings** (top right).
 
+## Run it in Docker
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS) or Docker on Linux.
+
+```bash
+docker compose up -d --build
+```
+
+Open <http://localhost:8000> and add your Gemini key under **Settings**. Everything the app saves is kept in the
+`docker-data` folder next to `docker-compose.yml`.
+
+- **Use your existing recipes:** stop the app, copy your `data` folder to `docker-data`, then start the container.
+  API keys saved on Windows can't be read inside the container, so enter them again under Settings.
+- **Stop:** `docker compose down` · **Logs:** `docker compose logs -f`
+- **Update** (new code or a newer yt-dlp): `docker compose build --pull && docker compose up -d`
+- **YouTube cookies:** when YouTube asks to confirm you're not a bot, put the exported `cookies.txt` file in
+  `docker-data/cookies`.
+- Options such as `TAG_LANGUAGE` or `GEMINI_MODEL` go under `environment:` in `docker-compose.yml`.
+- By default the app is reachable from other devices on your network at port 8000; change the port line to
+  `"127.0.0.1:8000:8000"` to allow only this computer. It has no login, so don't expose it to the internet.
+
 ## Settings
 
 Copy `settings.example.txt` to `settings.txt` to change the AI model, tag language, data folder, host/port or
@@ -70,12 +91,15 @@ Everything you add lives in the `data` folder (ignored by git):
 | `data/backups/` | copies made before *Clear and rebuild ingredients* |
 | `data/secret.key` | encryption key for API keys (not on Windows) |
 
+In Docker the same files are in `docker-data` instead.
+
 The database upgrades itself when a newer version of the app starts.
 
 ## Project layout
 
 ```
 app.py                  starts the app
+Dockerfile, docker-compose.yml   the container setup
 recipes_saver/
   main.py               creates the web app, startup tasks
   config.py             paths and options (settings.txt / environment)

@@ -1,5 +1,6 @@
 # Your own data: recipes database, videos, pictures, food databases, backups and the encryption key
 data/
+docker-data/
 
 # Your settings (may contain API keys); settings.example.txt is the template
 settings.txt
