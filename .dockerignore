@@ -16,3 +16,4 @@ settings.txt
 start.bat
 Dockerfile
 docker-compose.yml
+docs

@@ -24,6 +24,33 @@ and keeps everything in a local folder.
 - **Groq as a backup** when Gemini is busy or over its free limit.
 - Movable page layouts, colour themes, and a settings menu.
 
+## Screenshots
+
+**Your recipes**, with meal categories on the left and ingredient filters on the right:
+
+![Front page with recipe grid and filters](docs/screenshots/home.png)
+
+**Filters**: click once to include (green), twice to exclude (red). Counts show how many recipes match:
+
+![Filtering on Pasta without Bacon](docs/screenshots/filters.png)
+
+**A recipe**: ingredients in original, metric or imperial units, scalable portions, the video, instructions and macros:
+
+![Recipe page](docs/screenshots/recipe.png)
+
+**Ingredients and their nutrition**, reused by every recipe. Values come from Gemini, a food database, a pasted
+label or your own edits:
+
+![Ingredients page](docs/screenshots/ingredients.png)
+
+**Choose the exact food** from Livsmedelsverket or USDA FoodData Central:
+
+![Food database search](docs/screenshots/food-picker.png)
+
+**Settings**: video quality, API keys and colours:
+
+![Settings menu](docs/screenshots/settings.png)
+
 ## Requirements
 
 - Python 3.11 or newer
@@ -122,6 +149,7 @@ app.py                  starts the app
 Dockerfile, docker-compose.yml   the container setup
 unraid/recipes-saver.xml         Unraid template
 .github/workflows/docker.yml     builds and publishes the image to ghcr.io
+docs/screenshots/                pictures for this README
 recipes_saver/
   main.py               creates the web app, startup tasks
   config.py             paths and options (settings.txt / environment)
