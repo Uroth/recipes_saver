@@ -1,0 +1,8 @@
+fastapi>=0.115.5
+uvicorn
+python-multipart
+yt-dlp[default]
+deno
+imageio-ffmpeg
+pillow
+cryptography; sys_platform != "win32"

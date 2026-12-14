@@ -1,0 +1,35 @@
+# Recipes Saver settings
+# Copy this file to settings.txt and change what you need. Lines starting with # are ignored.
+# Environment variables with the same names win over this file (handy in Docker).
+# API keys for Gemini and Groq are NOT set here: add them in the app under Settings (they are stored encrypted).
+
+# --- AI models ---
+# Gemini model used to read recipes, videos and nutrition
+GEMINI_MODEL=gemini-3.5-flash-lite
+# Groq model used as a backup when Gemini is busy (only if you saved a Groq key in Settings)
+GROQ_MODEL=openai/gpt-oss-120b
+# Language for ingredient tags and ingredient names
+TAG_LANGUAGE=English
+
+# --- Where things are kept ---
+# Folder for the database, videos, pictures, food databases and the encryption key (default: data next to app.py)
+#DATA_DIR=data
+
+# --- Web server ---
+# 127.0.0.1 = only this computer can open the app. Use 0.0.0.0 in Docker or to open it from your phone on your network.
+HOST=127.0.0.1
+PORT=8000
+# Open the app in your browser when it starts (yes/no)
+OPEN_BROWSER=yes
+
+# --- YouTube and Facebook videos ---
+# YouTube sometimes asks to "confirm you're not a bot". The app then reads cookies.txt files exported with the
+# "Get cookies.txt LOCALLY" browser extension from your Downloads folder. Use another folder here:
+#COOKIES_FOLDER=C:\Users\you\Downloads
+# Or a fixed cookies file (absolute, or relative to the project folder):
+#COOKIES_FILE=youtube_cookies.txt
+# Or let yt-dlp read cookies straight from a browser (chrome, edge, firefox...). Often blocked while the browser is open.
+#COOKIES_FROM_BROWSER=edge
+
+# Optional YouTube Data API key, used to read the uploader's pinned comment when yt-dlp can't
+#YOUTUBE_API_KEY=

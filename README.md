@@ -1,0 +1,95 @@
+# Recipes Saver
+
+A small personal web app for saving recipes from YouTube, Facebook and recipe websites, with the video,
+ingredients, instructions, meal categories, ingredient filters and macros. It runs on your own computer
+and keeps everything in a local folder.
+
+## Features
+
+- **Auto-detect from a link**: paste a YouTube, Facebook or recipe-site link and Gemini fills in the name,
+  portions, ingredients, instructions, meal categories and ingredient tags. For YouTube it watches the video
+  and reads the uploader's pinned comment.
+- **Video download** (480p/720p/1080p, via yt-dlp) or a cover picture; videos play muted when you hover a recipe.
+- **Filters** on the front page: meal categories and ingredient tags, click once to include (green), twice to
+  exclude (red).
+- **Units**: show a recipe in the original units, metric or imperial, and scale it to more or fewer portions.
+- **Macros** per 100 g, per portion or for the whole recipe. Each ingredient's values are saved once and reused:
+  Gemini's estimate, a food chosen from **Livsmedelsverket** or **USDA FoodData Central**, a nutrition label
+  you paste in, or your own values.
+- **Groq as a backup** when Gemini is busy or over its free limit.
+- Movable page layouts, colour themes, and a settings menu.
+
+## Requirements
+
+- Python 3.11 or newer
+- A free [Gemini API key](https://aistudio.google.com/apikey) (added in the app under Settings)
+- Optional: a free [Groq API key](https://console.groq.com/keys) as a backup
+
+## Run it
+
+**Windows:** double-click `start.bat`. The first time it creates a virtual environment and installs everything.
+
+**Any system:**
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python app.py                    # or: python -m recipes_saver
+```
+
+The app opens at <http://127.0.0.1:8000>. Add your Gemini key under **Settings** (top right).
+
+## Settings
+
+Copy `settings.example.txt` to `settings.txt` to change the AI model, tag language, data folder, host/port or
+YouTube cookie options. Environment variables with the same names win over the file.
+
+API keys are entered in the app and stored encrypted in the database: with Windows' own protection (DPAPI) on
+Windows, and with a random key in `data/secret.key` elsewhere. Keep the `data` folder private.
+
+## Food databases (optional)
+
+To choose exact foods for ingredients, download these files and upload them on **Settings → Food databases**
+(or put them in `data/food_databases`):
+
+- [Livsmedelsverket](https://www.livsmedelsverket.se/livsmedel-och-innehall/naringsamne/livsmedelsdatabasen):
+  the Excel file of the whole database (save as `livsmedelsverket.xlsx`)
+- [USDA FoodData Central](https://fdc.nal.usda.gov/download-datasets/): the **CSV** downloads of
+  *Foundation Foods* and *SR Legacy* (`usda_foundation.zip`, `usda_sr_legacy.zip`)
+
+## Your data
+
+Everything you add lives in the `data` folder (ignored by git):
+
+| Path | What |
+|---|---|
+| `data/recipes.db` | the SQLite database: recipes, tags, categories, ingredient values, settings, encrypted keys |
+| `data/videos/`, `data/pictures/` | recipe videos and pictures |
+| `data/food_databases/` | the downloaded food database files |
+| `data/backups/` | copies made before *Clear and rebuild ingredients* |
+| `data/secret.key` | encryption key for API keys (not on Windows) |
+
+The database upgrades itself when a newer version of the app starts.
+
+## Project layout
+
+```
+app.py                  starts the app
+recipes_saver/
+  main.py               creates the web app, startup tasks
+  config.py             paths and options (settings.txt / environment)
+  db.py                 database schema and upgrades
+  keys.py               encrypted API keys
+  ai.py                 Gemini, with Groq as backup
+  prompts.py            what Gemini is asked when reading a recipe
+  fetch.py              web pages, YouTube/Facebook (yt-dlp), cookies
+  media.py              video and picture files
+  tags.py               meal categories and ingredient tags
+  nutrition.py          macros and matching ingredients to food databases
+  fooddb.py             reading and searching Livsmedelsverket / USDA files
+  labels.py             reading pasted nutrition labels
+  prefs.py, ui.py       display choices, page frame and movable layouts
+  routes/               the pages and buttons, one file per area
+  static/               CSS and JavaScript
+```

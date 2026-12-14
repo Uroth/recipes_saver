@@ -1,0 +1,22 @@
+# Your own data: recipes database, videos, pictures, food databases, backups and the encryption key
+data/
+
+# Your settings (may contain API keys); settings.example.txt is the template
+settings.txt
+.env
+
+# Cookie files exported from the browser
+*cookies*.txt
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
