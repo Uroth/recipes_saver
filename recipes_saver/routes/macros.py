@@ -103,13 +103,16 @@ def one_food(name):
 
 @router.post("/recipe/{rid}/macros")
 def calculate_macros(rid: int):
+    # The recipe's own ingredient tags are the names to use, so the filters and the Ingredients page match.
+    # (The full list of known ingredients is not offered: Gemini tends to reuse a "close" one, like Cheddar
+    # for Colby Jack. The app itself reuses a known ingredient only when the name is the same.)
     with db() as con:
-        r = get_recipe(con, rid)[0]
-        known = {tag_key(n): n for n in (x["name"] for x in con.execute("SELECT name FROM ingredient_info"))}
+        r, _, recipe_tags = get_recipe(con, rid)
+    tags = [t for t in recipe_tags if one_food(t) == t]
     lines = [x.strip() for x in r["ingredients"].splitlines() if x.strip()]
     if not lines:
         raise HTTPException(400, "This recipe has no ingredients yet.")
-    known_list = ", ".join(sorted(n for n in known.values() if one_food(n) == n)) or "(none yet)"
+    tag_list = ", ".join(tags) or "(none)"
     prompt = f"""For each line of this ingredient list, work out the weight in grams and which ingredient it is.
 Rules:
 - line: copy the ingredient line exactly.
@@ -118,12 +121,12 @@ Rules:
   Use 0 for lines that are not ingredients (headings, "to serve", optional garnish without amount).
 - ingredient: {NAMING_RULE}. Always ONE food: when a line names several seasonings without separate amounts
   (e.g. "salt and pepper to taste", "salt, pepper and paprika"), use only the first one ("Salt"), never a
-  combined name like "Salt and pepper". Ingredients already known (reuse one of these exact names ONLY when it is
-  exactly the same food; a different kind gets its own new name, e.g. "Pepper jack cheese" is not
-  "Cheddar cheese", "Chicken breast" is not "Chicken thighs"):
-  {known_list}
-- per100g: ONLY for ingredients that are NOT in the known list: typical nutrition per 100 g of that food as
-  bought (kcal, protein, carbs, sugar, fat, fiber in grams). Use null for known ingredients.
+  combined name like "Salt and pepper".
+  This recipe's ingredient tags: {tag_list}
+  When a line is one of these foods, copy that tag exactly. Otherwise make a new name by the rule above.
+  Never swap in a similar food: "Colby jack cheese" is not "Cheddar cheese", "Spaghetti sauce" is not
+  "Tomato sauce", "Italian seasoning" is not "Italian herbs".
+- per100g: typical nutrition per 100 g of that food as bought (kcal, protein, carbs, sugar, fat, fiber in grams).
 
 INGREDIENT LIST:
 """ + "\n".join(lines)

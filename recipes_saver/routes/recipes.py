@@ -116,14 +116,9 @@ def cat_box(name, checked=False):
 
 def recipe_form(action, all_cats, r=None, cats=(), ings=()):
     v = lambda key: escape(str(r[key])) if r else ""
-    with db() as con:  # ingredient tags used by other recipes (for the "new tag" highlighting)
+    with db() as con:  # ingredient tags that already exist (anything else is highlighted as new)
         known_keys = sorted(
-            {
-                tag_key(t["name"])
-                for t in con.execute(
-                    "SELECT DISTINCT name FROM tag WHERE kind='ingredient' AND recipe_id<>?", (r["id"] if r else -1,)
-                )
-            }
+            {tag_key(t["name"]) for t in con.execute("SELECT DISTINCT name FROM tag WHERE kind='ingredient'")}
         )
     note = " (leave empty to keep the current one)" if r and r["video"] else ""
     has_video = bool(r and r["video"])
@@ -156,7 +151,7 @@ def recipe_form(action, all_cats, r=None, cats=(), ings=()):
 <div class="tagprev" id="tagPreview" aria-live="polite"></div>
 <p><button type="button" id="ingTags">Make ingredient tags from the ingredient list</button> <span id="ingStatus"></span></p>
 <script>
-{{  // chips under the tag box: amber = a new tag that no other recipe has yet
+{{  // chips under the tag box: amber = a new tag, added to your filters when you save
   const KNOWN = new Set({json.dumps(known_keys)});
   const box = document.querySelector('input[name="ingredient_tags"]'), out = document.getElementById('tagPreview');
   const key = t => {{
@@ -173,11 +168,11 @@ def recipe_form(action, all_cats, r=None, cats=(), ings=()):
     for (const t of tags) {{
       const s = document.createElement('span'), isNew = !KNOWN.has(key(t));
       s.className = 'tagchip' + (isNew ? ' new' : ''); s.textContent = t;
-      if (isNew) {{ s.title = 'New tag: no other recipe has it yet'; fresh++; }}
+      if (isNew) {{ s.title = 'New tag: becomes a new ingredient filter when you save'; fresh++; }}
       out.append(s);
     }}
     if (fresh) {{ const h = document.createElement('span'); h.className = 'hint';
-      h.textContent = `${{fresh}} new tag${{fresh === 1 ? '' : 's'}} (no other recipe has ${{fresh === 1 ? 'it' : 'them'}} yet)`; out.append(h); }}
+      h.textContent = `${{fresh}} new tag${{fresh === 1 ? '' : 's'}}, added when you save`; out.append(h); }}
   }};
   box.addEventListener('input', draw);
   draw();
